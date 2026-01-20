@@ -1,16 +1,43 @@
-# React + Vite
+# Todo List (React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+这是一个基于 React 开发的高效待办事项管理应用。
+本项目不仅实现了基础的增删改查，还深度集成了浏览器本地存储和响应式交互。
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 项目功能
 
-## React Compiler
+* **持久化存储**：利用 `localStorage` 实现数据本地保存，刷新页面不丢失。
+* **实时进度条**：动态计算任务完成百分比，可视化呈现进度。
+* **交互细节**：
+    * 空输入校验（带抖动动画提示）。
+    * 双模式切换（普通预览/行内编辑模式）。
+    * 批量操作（一键清空已完成任务）。
+* **容错处理**：对 JSON 解析异常进行了捕获，确保应用稳定性。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 技术栈
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* **框架**: React (Hooks: useState, useEffect)
+* **样式**: CSS3 (Flexbox, Animations)
+* **构建工具**: Vite
+
+---
+
+## 开发心得
+通过这个项目，我学到了：
+1.  **受控组件与状态管理**：理解了如何通过状态驱动 UI 变化。
+2.  **副作用处理**：掌握了 `useEffect` 同步本地数据的最佳实践。
+3.  **条件渲染技巧**：学会了根据数据状态展示不同的 UI 逻辑（如编辑态与预览态切换）。
+4.  **工程化思维**：从功能设计到交互反馈（如 Confirm 弹窗、错误提示）的完整链路开发。
+
+---
+
+## 本地运行
+```bash
+npm install
+npm run dev
+
+#启动后访问：
+http://localhost:5173
