@@ -1,0 +1,354 @@
+/* 第一步：强制拆迁（针对所有元素） */
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* 这个必须有，解决宽度撑破的问题 */
+}
+
+/* 第二步：总控制室（只存变量） */
+/* 用 :root 定义 CSS 变量（:root 就是全局根元素，等同于 html） */
+/* 默认白天模式 */
+:root{
+  --main-bg:#ffffff;
+  --text-color:#333333;
+  --accent-purple:#a259ff;
+  --border-color:#e0e0e0;
+}
+
+/* 🌙 如果检测到是深色模式 */
+@media(prefers-color-scheme: dark){
+  :root{
+    --main-bg:transparent; /* 背景变黑 */
+    --card-bg:#1e1e1e; /* 卡片变深灰 */
+    --text-color:#f0f0f0; /* 文字变白 */
+    --border-color:#444444; /* 深色模式：深灰 */
+  }
+}
+
+/* 第三步：骨架搭建（限制大框架） */
+/* 用 #root 控制布局（因为 React 挂载在 id="root" 上） */
+#root {
+  width:100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center; /* 让 container 水平居中 */
+  align-items: center;
+}
+
+/* 第四步：具体装修（具体的类名） */
+.container{
+  background-color:var(--main-bg);
+  color: var(--text-color);
+  width: 90%; /* 在小屏幕上占 90% 的宽度，留点边儿 */
+  max-width: 500px; /* 这里的 500px 才是最终说了算的;在大屏幕上，一旦达到 500px 就停住，别再变大了 */
+  margin: 0 auto; /* 配合 auto 居中 */
+}
+
+h1{
+  margin-bottom: 30px; /* 给标题下方留出足够的空间 */
+  font-size: 2.5rem; /* 顺便让标题更有张力 */
+  text-align: center;
+}
+
+.todo-status{
+  display: flex;
+  justify-content: center;
+  align-items: center; /* 确保文字和按钮在一条水平线上 */
+  background-color: var(--card-bg);
+  padding: 15px 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.stat-item{
+  display: flex;
+  flex-direction: column; /* 让标签和数字上下排列 */
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-label{
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase; /* 字母大写，更有设计感 */
+  letter-spacing: 1px;
+}
+
+.stat-value{
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--accent-purple); /* 使用你的紫色变量 */
+}
+
+.clear-btn{
+  margin-left: auto;
+  background: none;
+  border: 1px solid #ff6b6b;
+  color: #ff6b6b;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative; /* 为伪元素插旗 */
+  /* 后面光效超出要隐藏 */
+  overflow: hidden; 
+}
+
+.clear-btn:hover{
+  background-color: #ff6b6b;
+  color: white;
+  box-shadow: 0 2px 8px rgba(255,107,107,0.3);
+}
+
+/* 练习伪元素：做一个划过的光效 */
+.clear-btn::before{
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%; /* 负值往外推 初始位置在按钮左边外面 */
+  width: 100%;
+  height: 100%;
+  /* css线性渐变
+  120deg：渐变的角度。
+  transparent, rgba(...), transparent：这创造了一个“中间亮、两边透明”的色带。这就是你看到的那个“划过的光束”。 */
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.4),
+    transparent
+  );
+  transition:all 0.5s;
+}
+
+.clear-btn:hover::before{
+  left: 100%; /* 鼠标放上去，光效飞速划过按钮 */
+}
+
+.progress-header{
+  display: flex;
+  justify-content: space-between; /* 左右两头摆 */
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.progress-label{
+  font-size: 14px;
+  color:#666;
+}
+
+.progress-percentage{
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--accent-purple);
+}
+
+.progress-bubble{
+  position:absolute;
+  top:-25px; /* 飘在条的上方 */
+  left:100%;
+  transform: translateX(-50%); /* 居中对齐条的末尾 */
+  background-color: var(--accent-purple);
+  color: white ;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+/* 给气泡加个小尖尖 */
+.progress-bubble::after{
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--accent-purple);
+}
+
+.progress-container{
+  width: 100%;
+  height: 6px;
+  background-color: var(--border-color);
+  border-radius: 3px;
+  margin-bottom: 25px;
+  overflow: visible;  /* 确保内部进度条超出时被裁切 */
+  position: relative;
+}
+
+.progress-bar{
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 让百分比文字居中 */
+  color: white;
+  font-size: 10px;
+  height: 100%;
+  background-color: var(--accent-purple);
+  position:relative;
+  transition:width 0.4s ease; /* 让进度条涨缩时很丝滑，进度增加时文字也会跟着滑过去 */
+}
+
+/* 共用的按钮基础样式 */
+button{
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  transition: all 0.2s;
+}
+
+.add-btn{
+  background-color: var(--accent-purple);
+  color: white;
+}
+
+.delete-btn{
+  background-color: #ff6b6b1a; /* 淡淡的红背景 */
+  color: #ff6b6b; /* 鲜艳的红文字 */
+}
+
+.delete-btn:hover{
+  background-color: #ff6b6b;
+  color: white;
+}
+
+.empty-state{
+  text-align: center;
+  padding: 40px;
+  color:#999; /* 让提示文字颜色浅一点，不要喧宾夺主 */
+  border:2px dashed var(--border-color); /* 增加一个虚线框，很有“待填充”的设计感 */
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.empty-state:hover{
+  border-color: var(--accent-purple); /* 鼠标划过时，虚线变成紫色 */
+  transition: border-color 0.3s ease;
+}
+
+.input-section{
+  display: flex;
+  gap: 10px; /* 使用 gap 代替 margin */
+  margin-bottom: 25px; /* 给下方列表留出足够的呼吸空间 */
+  width: 100%; /* 防挤压处理：确保它和下面的列表一样宽 */
+}
+
+.todo-input{
+  flex-grow: 1; /* 让输入框自动吃掉所有剩下的宽度 */
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  font-size: 18px;
+}
+
+.todo-input::placeholder{
+  font-size: 16px; /* 调整大小 */
+  color: #bbb; /* 调整颜色，让它淡一点 */
+  font-style: italic; /* 可选：斜体看起来更有设计感 */
+}
+
+.todo-item{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-bg);
+  transition: transform 0.2s ease,box-shadow 0.2s ease; /* 重点：让变化过程丝滑 */
+
+  /* 关键：增加内部空间和外部间距 */
+  padding: 15px 20px; /* 内边距：上下 15px，左右 20px */
+  margin-bottom: 12px; /* 外边距：每一条待办事项之间的间距 */
+  border-radius: 10px; /* 圆角 */
+
+  /* 可选：加个细微的投影，让它更有立体感 */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+
+  /* “双层阴影”
+  在工作中，为了模拟真实世界的柔和光线，我们有时会叠两层
+  第一层：近处的深阴影；第二层：远处的淡阴影 */
+  /* box-shadow: 
+    0 1px 3px rgba(0,0,0,0.12), 
+    0 1px 2px rgba(0,0,0,0.24); */
+}
+
+.todo-item:hover{
+  transform: translateY(-4px); /* 往 Y 轴负方向（向上）移动 4px */
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);  /* 阴影加深，模拟离地面更远了 */
+}
+
+/* 当任务被勾选时，让它稍微缩小一点，产生一种“被按下去”或者“变轻了”的感觉 */
+/* :has() 选择器非常强大，它表示“如果里面有已完成的文字，就让外面的盒子变样”。 */
+.todo-item:has(.todo-text-completed){
+  transform: scale(0.98);
+  opacity: 0.8;
+  filter: grayscale(100%); /* 甚至可以让它变黑白 */
+}
+
+/* 正常状态的任务文字 */
+.todo-text{
+  flex-grow: 1;
+  text-align: left;
+  margin-left: 10px;
+  color: var(--text-color);
+  /* 关键：告诉浏览器，当这里的属性变化时，请花 0.3 秒慢慢变 */
+  transition: all 0.3s ease;
+}
+
+/* 已完成状态的任务文字 */
+.todo-text-completed{
+  flex-grow: 1;
+  text-align: left;
+  margin-left: 10px;
+  color: #ccc;
+  text-decoration: line-through;
+  opacity: 0.6;
+  /* 同样也要有 transition，这样切回来时也是丝滑的 */
+  transition: all 0.3s ease;
+}
+
+.todo-item-actions{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.edit-group{
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%; /* 关键：告诉父盒子占满一整行，这样才有剩余空间 */
+}
+
+.edit-input{
+  flex: 1; /* 让输入框占满剩余空间 */
+  padding: 6px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.edit-input:focus{
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 5px rgba(162,89,255,0.2);
+}
+
+/* 1. 定义剧本：左右横跳 */
+@keyframes shake-animation {
+  0% {transform: translateX(0);}
+  25% {transform: translateX(-5px); border-color: #ff6b6b;}
+  50% {transform: translateX(5px);}
+  75% {transform: translateX(-5px);}
+  100% {transform: translateX(0); border-color: #ff6b6b;}
+}
+
+/* 2. 定义角色：当 input 拥有 .shake 类名时执行剧本 */
+.shake{
+  animation: shake-animation 0.4s ease-in-out;
+  border: 1px solid #ff6b6b !important; /* 强制变红提醒 */
+  background-color: #fff5f5; /* 淡淡的红背景，更有氛围 */
+}
