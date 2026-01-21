@@ -20,7 +20,10 @@
 
 ## 📸 项目截图
 ![主界面](./screenshots/screenshot1.png)
-![功能演示](./screenshots/screenshot2.png)
+![添加代办](./screenshots/screenshot2.png)
+![标记完成](./screenshots/screenshot3.png)
+![删除提醒](./screenshots/screenshot4.png)
+![清空已完成](./screenshots/screenshot5.png)
 
 ## 🚀 本地运行
 ```bash
